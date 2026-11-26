@@ -1,0 +1,110 @@
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '~/app' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, dom, fileinfo, pdo_mysql, gd, zip, curl, bcmath
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Prepare SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+            chmod 600 ~/.ssh/id_deploy
+          fi
+          if [ -z "$SSH_PRIVATE_KEY" ] && [ -z "$SSH_PASSWORD" ]; then
+            echo "Set SSH_PRIVATE_KEY or SSH_PASSWORD secret first" >&2
+            exit 1
+          fi
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq sshpass
+          fi
+
+      - name: Upload to server (rsync)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          SSH_OPTS="-p $SSH_PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30"
+          if [ -f ~/.ssh/id_deploy ]; then
+            SSH_OPTS="$SSH_OPTS -i ~/.ssh/id_deploy"
+            RSYNC_SSH="ssh $SSH_OPTS"
+            rsync -az --timeout=120 \
+              --exclude '.git' \
+              --exclude '.github' \
+              --exclude '.env' \
+              --exclude 'node_modules' \
+              --exclude 'tests' \
+              --exclude 'vite-dev.log' \
+              --exclude 'storage' \
+              --exclude '.phpunit.result.cache' \
+              --exclude '*.sqlite' \
+              -e "$RSYNC_SSH" \
+              ./ "$SSH_USERNAME@$SSH_HOST:$DEPLOY_PATH/"
+          else
+            export SSHPASS="$SSH_PASSWORD"
+            sshpass -e rsync -az --timeout=120 \
+              --exclude '.git' \
+              --exclude '.github' \
+              --exclude '.env' \
+              --exclude 'node_modules' \
+              --exclude 'tests' \
+              --exclude 'vite-dev.log' \
+              --exclude 'storage' \
+              --exclude '.phpunit.result.cache' \
+              --exclude '*.sqlite' \
+              -e "ssh $SSH_OPTS" \
+              ./ "$SSH_USERNAME@$SSH_HOST:$DEPLOY_PATH/"
+          fi
+
+      - name: Post-deploy (cache + storage link)
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          port: ${{ secrets.SSH_PORT || '22' }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd ${{ vars.DEPLOY_PATH || '~/app' }}
+            php artisan optimize:clear
+            php artisan storage:link || true
