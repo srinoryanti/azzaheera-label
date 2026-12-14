@@ -3,7 +3,7 @@ import laravel from 'laravel-vite-plugin';
 
 export default defineConfig({
     build: {
-        manifest: true,
+        manifest: 'manifest.json',
         cssCodeSplit: true,
         minify: 'esbuild',
         rollupOptions: {
@@ -15,6 +15,7 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/js/app.js',
+                'resources/js/chat.js',
             ],
             refresh: true,
         }),

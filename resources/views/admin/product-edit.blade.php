@@ -304,6 +304,12 @@
                 @error('quantity')<div class="text-danger small">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
+                <label class="form-label">Berat per produk (gram) <span class="text-danger">*</span></label>
+                <input class="form-control" type="number" name="weight" value="{{ old('weight', $product->weight) }}" min="1" max="100000" required>
+                <div class="form-text">Digunakan untuk menghitung ongkir. Contoh: 500 = 0,5 kg.</div>
+                @error('weight')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+            <div class="col-md-6">
                 <label class="form-label">Ukuran (opsional)</label>
                 <input class="form-control" type="text" name="sizes" value="{{ old('sizes', $product->sizes) }}" placeholder="cth: S,M,L,XL" maxlength="255">
                 <div class="form-text">Pisahkan dengan koma. Kosongkan jika produk tanpa varian ukuran.</div>

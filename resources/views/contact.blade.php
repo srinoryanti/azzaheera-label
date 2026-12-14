@@ -4,11 +4,12 @@
 
 <style>
     .contact-page { margin: 0 !important; padding: 0 !important; background: #fff; color: #222; }
-    .contact-page h1, .contact-page h2, .contact-page h3 { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    .contact-page h1, .contact-page h2, .contact-page h3, .contact-page h4, .contact-page h5, .contact-page h6 { font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif; }
     .contact-page p, .contact-page span, .contact-page a, .contact-page li,
-    .contact-page label, .contact-page input, .contact-page select, .contact-page textarea, .contact-page button {
+        .contact-page label, .contact-page input, .contact-page select, .contact-page textarea {
         font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     }
+    .contact-page button { font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif; }
 
     .contact-page .kp-head { padding: 130px 0 10px; text-align: center; }
     .contact-page .kp-head h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; color: #161616; }
@@ -78,6 +79,8 @@
     </section>
 
     <section class="container kp-body">
+
+        @include('partials.flash')
         <div class="kp-narrow">
             <div class="kp-grid">
                 <aside class="kp-info">

@@ -14,11 +14,11 @@
     {{-- Preload critical CSS --}}
     <link rel="preload" href="{{ asset('assets/css/style.css') }}" as="style">
     <link rel="preload" href="{{ asset('assets/css/plugins/swiper.min.css') }}" as="style">
-    {{-- Satu-satunya font situs: Inter (SSOT). Jangan tambah Jost/Allura/lainnya. --}}
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    {{-- Font toko: Poppins untuk judul/navigasi/tombol, Inter untuk isi dan produk. --}}
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     </noscript>
     <link rel="stylesheet" href="{{ asset('assets/css/plugins/swiper.min.css') }}" type="text/css" />
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" type="text/css" />
@@ -817,6 +817,48 @@
                 font-size: 13px !important;
             }
         }
+
+        /* Compact store header: keep account text on one line and reduce vertical padding. */
+        #header.azzahera-header {
+            padding: 0 !important;
+            min-height: 72px !important;
+        }
+        #header.azzahera-header > .container {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+        #header .header-desk,
+        #header .header-desk_type_1 {
+            height: 72px !important;
+            min-height: 72px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+        #header .logo,
+        #header .logo__image,
+        .logo__image {
+            width: 46px !important;
+            height: 46px !important;
+        }
+        #header .logo { margin-right: 28px !important; }
+        #header .navigation__list { gap: 24px !important; }
+        #header .navigation__link { font-size: 13px !important; }
+        #header .header-tools { gap: 16px !important; margin-left: 24px !important; }
+        #header .header-tools__item { width: 34px; height: 34px; }
+        #header .header-tools__item.hover-container > a.header-tools__item {
+            width: auto !important;
+            min-width: 34px;
+            height: 34px !important;
+            gap: 7px;
+            padding: 0 4px;
+            border-radius: 6px;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+        #header .header-tools__item.hover-container > a.header-tools__item span { white-space: nowrap; }
+        .azzahera-header-mobile { height: 62px !important; min-height: 62px !important; }
+        .azzahera-header-mobile > .container { min-height: 62px !important; }
+        .header-mobile .logo__image { width: 38px !important; height: 38px !important; }
     </style>
     <div class="header-mobile header_sticky azzahera-header-mobile">
         <div class="container d-flex align-items-center h-100">
@@ -928,6 +970,24 @@
                             </svg>
                             <span class="d-inline-block ms-2 align-middle fw-medium">
                                 {{ Auth::user()->name }}
+                            </span>
+                        </a>
+
+                        @php
+                            $chatUnreadMobile = \App\Models\Message::unreadCountFor(Auth::user());
+                            $chatHrefMobile = Auth::user()->utype === 'ADMIN' ? route('admin.chats') : route('user.chat.index');
+                        @endphp
+                        <a href="{{ $chatHrefMobile }}" class="mobile-account-link position-relative d-inline-block mt-2">
+                            <svg class="d-inline-block align-middle" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 12a8 8 0 0 1-8 8H4l1.7-3.4A8 8 0 1 1 21 12Z"
+                                    stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                            </svg>
+                            <span class="d-inline-block ms-2 align-middle fw-medium">Pesan</span>
+                            <span class="badge rounded-pill ms-1"
+                                data-chat-unread
+                                style="background:#D4AF37;color:#141414;font-size:10px;{{ $chatUnreadMobile > 0 ? '' : 'display:none;' }}">
+                                {{ $chatUnreadMobile > 99 ? '99+' : $chatUnreadMobile }}
                             </span>
                         </a>
                     @endguest
@@ -1070,6 +1130,26 @@
                             </a>
                         </div>
                     @endguest
+                    @auth
+                        @php
+                            $chatUnread = \App\Models\Message::unreadCountFor(Auth::user());
+                            $chatHref = Auth::user()->utype === 'ADMIN' ? route('admin.chats') : route('user.chat.index');
+                        @endphp
+                        <a href="{{ $chatHref }}"
+                            class="header-tools__item header-tools__chat position-relative"
+                            title="Pesan">
+                            <svg class="d-block" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 12a8 8 0 0 1-8 8H4l1.7-3.4A8 8 0 1 1 21 12Z"
+                                    stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                            </svg>
+                            <span class="cart-amount d-block position-absolute"
+                                data-chat-unread
+                                style="{{ $chatUnread > 0 ? '' : 'display:none;' }}">
+                                {{ $chatUnread > 99 ? '99+' : $chatUnread }}
+                            </span>
+                        </a>
+                    @endauth
                     <a href="{{ route('cart.index') }}"
                         class="header-tools__item header-tools__cart position-relative">
                         <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
@@ -1396,75 +1476,5 @@
     </script>
     <script src="{{ asset('assets/js/theme.js') }}" defer></script>
     @stack('scripts')
-
-    <!-- Chatessa Widget - deferred agar tidak blok rendering menu -->
-    <script
-        src="https://chatessa.com/widget.js"
-        data-widget-key="wk_live_15d2d8b969bf6f74f43bd2b48d0c5e58"
-        data-api-url="https://api.chatessa.com" defer>
-    </script>
-
-    <!-- Override Chatessa warna kuning Azzahera Label #D4AF37 -->
-    <style>
-        :root { --chatessa-primary: #D4AF37 !important; --chatessa-primary-hover: #B8962E !important; }
-    </style>
-    <script>
-        (function() {
-            const GOLD = '#D4AF37';
-            const GOLD_DARK = '#B8962E';
-            function applyGold() {
-                const host = document.getElementById('chatessa-widget-host');
-                if (!host || !host.shadowRoot) return;
-                const sr = host.shadowRoot;
-                // 1) Bubble button utama
-                const btn = sr.querySelector('button[aria-label=\"Open chat\"]');
-                if (btn) {
-                    btn.style.setProperty('background', GOLD, 'important');
-                    btn.style.setProperty('background-color', GOLD, 'important');
-                    btn.style.setProperty('background-image', 'none', 'important');
-                    btn.style.setProperty('border-radius', '50%', 'important');
-                    // icon warna gelap agar kontras di atas kuning
-                    btn.style.setProperty('color', '#111111', 'important');
-                    // paksa semua svg di dalam btn jadi hitam
-                    btn.querySelectorAll('svg, path').forEach(function(el){
-                        el.style.setProperty('stroke', '#111111', 'important');
-                        el.style.setProperty('fill', '#111111', 'important');
-                        el.setAttribute('stroke', '#111111');
-                    });
-                }
-                // 2) Header chat (ketika dibuka) - ubah gradien header jadi gold
-                sr.querySelectorAll('div').forEach(function(d){
-                    const cs = window.getComputedStyle(d);
-                    // header biasanya punya gradient biru
-                    if (cs.backgroundImage && cs.backgroundImage.includes('linear-gradient')) {
-                        if (cs.backgroundImage.includes('30, 58, 95') || cs.backgroundImage.includes('25, 48, 78')) {
-                            d.style.setProperty('background', GOLD, 'important');
-                            d.style.setProperty('background-image', 'none', 'important');
-                            d.style.setProperty('background-color', GOLD, 'important');
-                        }
-                    }
-                    // fallback: div dengan bg biru solid
-                    if (cs.backgroundColor === 'rgb(30, 58, 95)' || cs.backgroundColor === 'rgb(25, 48, 78)') {
-                        d.style.setProperty('background', GOLD, 'important');
-                        d.style.setProperty('background-color', GOLD, 'important');
-                    }
-                });
-            }
-            let runs = 0;
-            function start() {
-                applyGold();
-                // Throttle: max 10x @ 5 detik lalu berhenti — hemat CPU, tidak bikin menu lag 2-3 detik
-                const timer = setInterval(function(){ if (++runs >= 10) { clearInterval(timer); return; } applyGold(); }, 5000);
-                setTimeout(function(){
-                    const h2 = document.getElementById('chatessa-widget-host');
-                    if (h2 && h2.shadowRoot) new MutationObserver(function(){ if (++runs >= 12) return; setTimeout(applyGold, 200); }).observe(h2.shadowRoot, {childList:true});
-                    applyGold();
-                }, 2500);
-            }
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-            else start();
-            window.addEventListener('load', function(){ setTimeout(applyGold, 1000); });
-        })();
-    </script>
 </body>
 </html>

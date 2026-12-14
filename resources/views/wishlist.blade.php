@@ -178,6 +178,8 @@
             Produk Favorit
         </h2>
 
+        @include('partials.flash')
+
         @if(Cart::instance('wishlist')->content()->count() > 0)
 
         <div class="wishlist-table-wrapper">
@@ -202,11 +204,11 @@
 
                         <td>
                             <img
-                                src="{{ asset('storage/products/'.(optional($item->model)->image ?? 'no-image.png')) }}"
+                                src="{{ optional($item->model)->image ? asset('storage/products/'.$item->model->image) : asset('images/no-image.svg') }}"
                                 class="wishlist-image"
                                 alt="{{ $item->name }}"
                                 loading="lazy"
-                                onerror="this.src='{{ asset('assets/images/no-image.png') }}'">
+                                onerror="this.src='{{ asset('images/no-image.svg') }}'">
                         </td>
 
                         <td>{{ $item->name }}</td>

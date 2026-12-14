@@ -22,13 +22,10 @@
   --brand-warning: #fd7e14;
   --brand-info: #0d6efd;
 
-  /* --- Font: SATU font untuk semua fitur (SSOT = Inter).
-     Jangan pakai Jost / Allura / Rajdhani / SofiaPro / Courgette lagi.
-     Variabel display/accent dipertahankan sebagai alias agar kode lama
-     tidak rusak, tapi semuanya menunjuk ke Inter. --- */
+  /* --- Font toko: Inter untuk isi dan produk, Poppins untuk judul/UI. --- */
   --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-accent: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* --- Bentuk --- */
   --radius-card: 18px;
@@ -37,24 +34,66 @@
   --shadow-soft: 0 8px 24px rgba(16, 35, 27, .05);
 }
 
-/* Peran font: SEMUA elemen (body + heading + UI) pakai Inter.
-   Ditaruh sesudah typography.css agar menang di cascade. */
-body, p, span, a, li, td, th, label, button, input, textarea, select,
-h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6,
-.text-display, .section-title, .page-title {
+/* Admin tetap Inter di seluruh dashboard. */
+.spark-body, .spark-body p, .spark-body span, .spark-body a, .spark-body li,
+.spark-body td, .spark-body th, .spark-body label, .spark-body button,
+.spark-body input, .spark-body textarea, .spark-body select,
+.spark-body h1, .spark-body h2, .spark-body h3, .spark-body h4, .spark-body h5, .spark-body h6 {
   font-family: var(--font-ui);
 }
 
-/* ============================================================
-   OVERRIDE FONT WARISAN — paksa semua font lama template ke Inter.
-   Menang atas style.css (Rajdhani/Jost/SofiaPro/Allura/Courgette/
-   Trebuchet) + sweetalert (Open Sans) tanpa edit file vendor.
-   ============================================================ */
-body, .tooltip, .popover,
-.font-special, .font-courgette, .font-sofia,
-.form-control[type="password"],
-.sweet-alert, .sweet-alert h2, .sweet-alert p, .sweet-alert button, .sweet-alert input {
+/* Toko: judul, navigasi, dan tombol memakai Poppins. */
+body:not(.spark-body) h1, body:not(.spark-body) .h1,
+body:not(.spark-body) h2, body:not(.spark-body) .h2,
+body:not(.spark-body) h3, body:not(.spark-body) .h3,
+body:not(.spark-body) h4, body:not(.spark-body) .h4,
+body:not(.spark-body) h5, body:not(.spark-body) .h5,
+body:not(.spark-body) h6, body:not(.spark-body) .h6,
+body:not(.spark-body) .text-display, body:not(.spark-body) .section-title,
+body:not(.spark-body) .page-title, body:not(.spark-body) nav,
+body:not(.spark-body) nav a, body:not(.spark-body) nav button,
+body:not(.spark-body) .btn, body:not(.spark-body) button,
+body:not(.spark-body) [class*="btn"],
+body:not(.spark-body) .btn-azzahera, body:not(.spark-body) .btn-brand,
+body:not(.spark-body) .btn-brand-gold, body:not(.spark-body) .btn-brand-outline {
+  font-family: var(--font-display);
+}
+
+/* Detail produk selalu Inter, termasuk judul/nama yang semantik heading. */
+body:not(.spark-body) .product-card .card-title,
+body:not(.spark-body) .pc__title,
+body:not(.spark-body) .product-card .product-price,
+body:not(.spark-body) .product-card__price,
+body:not(.spark-body) .product-single__name,
+body:not(.spark-body) .product-single__price,
+body:not(.spark-body) .product-single__description,
+body:not(.spark-body) .product-description,
+body:not(.spark-body) .pd-title, body:not(.spark-body) .pd-price,
+body:not(.spark-body) .pd-shortdesc, body:not(.spark-body) .pd-tabbody {
+  font-family: var(--font-ui) !important;
+}
+
+/* Isi toko mengikuti Inter dan menetralkan font warisan pada komponen teks. */
+body:not(.spark-body), body:not(.spark-body) p, body:not(.spark-body) span,
+body:not(.spark-body) a, body:not(.spark-body) li, body:not(.spark-body) td,
+body:not(.spark-body) th, body:not(.spark-body) label, body:not(.spark-body) input,
+body:not(.spark-body) textarea, body:not(.spark-body) select,
+body:not(.spark-body) .tooltip, body:not(.spark-body) .popover,
+body:not(.spark-body) .font-special, body:not(.spark-body) .font-courgette,
+body:not(.spark-body) .font-sofia, body:not(.spark-body) .form-control[type="password"],
+body:not(.spark-body) .sweet-alert, body:not(.spark-body) .sweet-alert p,
+body:not(.spark-body) .sweet-alert input {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+}
+body:not(.spark-body) nav, body:not(.spark-body) nav a, body:not(.spark-body) nav button,
+body:not(.spark-body) .navigation a, body:not(.spark-body) .navigation button,
+body:not(.spark-body) .header__menu a, body:not(.spark-body) .mobile-nav a,
+body:not(.spark-body) .btn, body:not(.spark-body) button,
+body:not(.spark-body) [class*="btn"],
+body:not(.spark-body) .btn-azzahera, body:not(.spark-body) .btn-brand,
+body:not(.spark-body) .btn-brand-gold, body:not(.spark-body) .btn-brand-outline,
+body:not(.spark-body) .sweet-alert h2, body:not(.spark-body) .sweet-alert button {
+  font-family: var(--font-display) !important;
 }
 
 /* --- Tombol brand (bentuk sama dengan admin: pill) --- */

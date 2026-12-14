@@ -38,9 +38,6 @@
   .st-badge { background: transparent; color: #8a6100; font-size: 12px; font-weight: 800; padding: 0; border-radius: 0; }
   .link-salin { margin-left: 8px; font-size: 12px; font-weight: 700; color: #141414; text-decoration: underline; }
   .link-salin:hover { color: #000; }
-  .qris-box { text-align: center; margin-top: 14px; }
-  .qris-box img { width: 110px; height: 110px; border: 1px solid #ececec; border-radius: 8px; }
-  .qris-box p { font-size: 11px; color: #8a8378; margin-top: 6px; }
 
   .summary-card { background: transparent; border: 1px solid #141414; border-radius: 0; padding: 28px; box-shadow: none; position: static; }
   .summary-card h3 { font-size: 17px; font-weight: 800; margin: 0 0 16px; color: #141414; text-transform: uppercase; letter-spacing: .4px; }
@@ -61,38 +58,83 @@
     .co-card { padding: 0; }
     .summary-card { position: static; }
   }
+
+  /* Payment follows the same compact panels and spacing as the cart and checkout. */
+  .cart-page { background: #f2f4f6; min-height: 70vh; }
+  .cart-page.pt-90 { padding-top: 90px !important; }
+  .cart-wrap { width: min(calc(100% - 72px), 1180px); max-width: none; box-sizing: border-box; padding: 0 0 42px; }
+  .cart-head { margin-bottom: 10px; }
+  .cart-head h1 { font-size: 20px; letter-spacing: -.3px; text-transform: none; color: #202734; }
+  .cart-grid { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 18px; align-items: start; }
+  .co-card, .summary-card { background: #f8fafc; border: 1px solid #e5e9ee; border-radius: 7px; padding: 17px; margin-bottom: 12px; box-shadow: none; }
+  .co-card > h3, .summary-card h3 { color: #202734; font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; border-bottom: 1px solid #e5e9ee; padding-bottom: 11px; margin-bottom: 13px; }
+  .pay-hero { text-align: left; display: flex; align-items: center; gap: 14px; padding: 0; }
+  .payment-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; background: #f7efcf; color: #9c7c16; font-size: 19px; font-weight: 800; }
+  .payment-eyebrow { display: block; margin-bottom: 4px; color: #9c7c16; font-size: 9px; font-weight: 750; letter-spacing: .7px; }
+  .pay-hero h3 { margin: 0 0 4px; color: #202734; font-size: 15px; text-align: left; }
+  .pay-hero p { color: #737d88; font-size: 12px; text-align: left; }
+  .co-item { gap: 10px; padding: 11px 0; border-color: #e5e9ee; }
+  .co-item .product-thumb { width: 52px; height: 58px; flex: 0 0 52px; border-radius: 5px; object-fit: cover; background: #eef1f4; }
+  .co-item .nm { color: #343a43; font-size: 12px; }
+  .co-item .lt { color: #303946; font-size: 12px; }
+  .summary-card { position: sticky; top: 20px; }
+  .summary-card h3 { margin-bottom: 7px; }
+  .summary-row { padding: 9px 0; color: #646b73; font-size: 12px; }
+  .summary-row.total { border-color: #e5e9ee; }
+  .summary-row.total strong { color: #303946; font-size: 19px; }
+  .info-rows .ir { padding: 8px 0; border-color: #e5e9ee; font-size: 12px; }
+  .info-rows .ir span:first-child { flex: 0 0 82px; color: #737d88; font-size: 11px; }
+  .info-rows .ir strong { max-width: calc(100% - 90px); color: #39414b; font-size: 11px; font-weight: 600; text-align: right; line-height: 1.5; }
+  .btn-checkout-main, .btn-wa-main { min-height: 44px; border-radius: 5px; font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .btn-checkout-main { background: #d4af37; }
+  .btn-checkout-main:hover { background: #bd9824; }
+  .btn-shop-again { border-radius: 5px; }
+  .alert-soft { padding: 10px 0 0; margin-top: 10px; border-color: #e5e9ee; color: #737d88; font-size: 11px; }
+  .payment-security-note { margin: 9px 2px 0; color: #7b8490; font-size: 10px; line-height: 1.5; text-align: center; }
+  .co-steps { gap: 10px; margin: 0 0 15px; padding: 10px 14px; border: 1px solid #e5e9ee; border-radius: 7px; background: #f8fafc; }
+  .co-steps .cs-head { gap: 8px; align-items: center; }
+  .co-steps .cs-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e8edf2; color: #77808b !important; font-size: 10px; }
+  .co-steps .cs-title { font-size: 12px; letter-spacing: .1px; text-transform: none; color: #7b8490 !important; }
+  .co-steps .cs-item.active .cs-num, .co-steps .cs-item.done .cs-num { background: #d4af37; color: #fff !important; }
+  .co-steps .cs-item.active .cs-title, .co-steps .cs-item.done .cs-title { color: #272f38 !important; }
+  .co-steps .cs-sub, .co-steps .cs-line { display: none; }
+  @media (min-width: 701px) and (max-width: 1100px) { .cart-grid { grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; } }
+  @media (max-width: 700px) {
+    .cart-page.pt-90 { padding-top: 72px !important; }
+    .cart-wrap { width: calc(100% - 24px); padding: 18px 0 36px; }
+    .cart-grid { grid-template-columns: 1fr; gap: 0; }
+    .co-card, .summary-card { padding: 14px; }
+    .summary-card { position: static; }
+  }
 </style>
 
 <main class="cart-page pt-90">
   <div class="cart-wrap">
-    <div class="cart-breadcrumb">
-      <a href="{{ route('home.index') }}">Beranda</a> &nbsp;/&nbsp;
-      <a href="{{ route('cart.index') }}">Keranjang</a> &nbsp;/&nbsp;
-      <span class="current">Pembayaran</span>
-    </div>
-
     <div class="cart-head">
       <h1>Pembayaran</h1>
     </div>
+
+    @include('partials.checkout-steps', ['step' => 3, 'sub2' => 'Alamat & kurir tersimpan', 'sub3' => 'Selesaikan pembayaran'])
 
     <div class="cart-grid">
       <div>
         <div class="co-card">
           <div class="pay-hero">
-            <svg width="72" height="72" viewBox="0 0 90 90" fill="none">
-              <circle cx="45" cy="45" r="45" fill="#D4AF37"/>
-              <text x="50%" y="58%" text-anchor="middle" fill="#fff" font-size="42" font-weight="bold">!</text>
-            </svg>
-            <h3>Pesanan Berhasil Dibuat</h3>
-            <p>Silakan lakukan pembayaran sesuai informasi di bawah ini.</p>
+            <span class="payment-icon" aria-hidden="true">✓</span>
+            <div>
+              <span class="payment-eyebrow">PESANAN #AZZ-{{ str_pad($order->id,5,'0',STR_PAD_LEFT) }}</span>
+              <h3>{{ $order->payment_redirect_url ? 'Selesaikan pembayaran' : 'Pesanan dibuat' }}</h3>
+              <p>{{ $order->payment_redirect_url ? 'Pembayaran diproses dengan aman melalui Midtrans.' : 'Link pembayaran belum tersedia. Silakan hubungi admin untuk bantuan.' }}</p>
+            </div>
           </div>
         </div>
 
         <div class="co-card">
-          <h3>Ringkasan Pesanan</h3>
+          <h3>Barang yang dipesan</h3>
           @foreach($order->orderItems as $item)
             @php $payOpt = $item->options ? json_decode($item->options, true) : []; @endphp
             <div class="co-item">
+              <img class="product-thumb" src="{{ $item->product?->image ? asset('storage/products/'.$item->product->image) : asset('images/no-image.svg') }}" alt="{{ $item->product->name ?? 'Produk' }}" onerror="this.src='{{ asset('images/no-image.svg') }}'">
               <div style="min-width:0;">
                 <p class="nm">{{ $item->product->name ?? 'Produk' }}</p>
                 @if(!empty($payOpt['color']) || !empty($payOpt['size']))
@@ -106,19 +148,14 @@
         </div>
 
         <div class="co-card">
-          <h3>Informasi Pembayaran</h3>
+          <h3>Alamat dan pengiriman</h3>
           <div class="info-rows">
-            <div class="ir"><span>Bank</span><strong>{{ $bank['nama'] ?? 'BCA' }}</strong></div>
-            <div class="ir"><span>No. Rekening</span><strong><span id="rekVal">{{ $bank['rekening'] ?? '1234567890' }}</span><a href="javascript:void(0)" onclick="copyRek()" class="link-salin">[Salin]</a></strong></div>
-            <div class="ir"><span>Atas Nama</span><strong>{{ $bank['pemilik'] ?? 'CV Azzahera Label' }}</strong></div>
-            <div class="ir"><span>Total Transfer</span><strong>Rp{{ number_format($order->total,0,',','.') }}</strong></div>
+            <div class="ir"><span>Penerima</span><strong>{{ $order->name }} · {{ $order->phone }}</strong></div>
+            <div class="ir"><span>Alamat</span><strong>{{ $order->address }}, {{ $order->locality }}, {{ $order->city }}, {{ $order->state }} {{ $order->zip }}</strong></div>
+            <div class="ir"><span>Kurir</span><strong>{{ $order->shipping_courier }} {{ $order->shipping_service }}</strong></div>
+            <div class="ir"><span>Estimasi</span><strong>{{ $order->shipping_etd ?: '-' }} hari</strong></div>
+            <div class="ir"><span>Ongkos Kirim</span><strong>Rp{{ number_format($order->shipping_cost,0,',','.') }}</strong></div>
           </div>
-          @if(!empty($bank['qris']))
-          <div class="qris-box">
-            <img src="{{ asset($bank['qris']) }}" alt="QRIS" onerror="this.style.display='none'">
-            <p>Scan QRIS untuk pembayaran instan</p>
-          </div>
-          @endif
         </div>
       </div>
 
@@ -127,32 +164,20 @@
           <h3>Informasi Pesanan</h3>
           <div class="summary-row"><span>Nomor Pesanan</span><b>#AZZ-{{ str_pad($order->id,5,'0',STR_PAD_LEFT) }}</b></div>
           <div class="summary-row"><span>Tanggal</span><b>{{ optional($order->created_at)->format('d M Y H:i') ?? '-' }}</b></div>
-          <div class="summary-row"><span>Status</span><span class="st-badge">Menunggu Pembayaran</span></div>
-          <div class="summary-row total"><span>Total Bayar</span><strong>Rp{{ number_format($order->total,0,',','.') }}</strong></div>
+          <div class="summary-row"><span>Status</span><span class="st-badge">{{ $order->status === 'pending_payment' ? 'Menunggu pembayaran' : ucwords(str_replace('_', ' ', $order->status)) }}</span></div>
+          <div class="summary-row"><span>Subtotal</span><span>Rp{{ number_format($order->subtotal,0,',','.') }}</span></div>
+          <div class="summary-row"><span>Ongkir</span><span>Rp{{ number_format($order->shipping_cost,0,',','.') }}</span></div>
+          <div class="summary-row total"><span>Total bayar</span><strong>Rp{{ number_format($order->total,0,',','.') }}</strong></div>
 
-          <div class="alert-soft">Setelah melakukan transfer, klik tombol di bawah ini untuk mengirimkan bukti pembayaran melalui WhatsApp.</div>
-
-          @php
-            $waText = urlencode("Halo Admin Azzahera Label,\n\nSaya telah melakukan pembayaran.\nNo Order : #AZZ-".str_pad($order->id,5,'0',STR_PAD_LEFT)."\nTotal : Rp".number_format($order->total,0,',','.')."\nTanggal: ".optional($order->created_at)->format('d M Y H:i')."\n\nSaya lampirkan bukti transfer. Terima kasih.");
-          @endphp
-          <a href="https://wa.me/6281325742455?text={{ $waText }}" target="_blank"
-             onclick="setTimeout(function(){ window.location='{{ route('cart.order.confirmation',$order->id) }}'; },600);"
-             class="btn-wa-main">
-            <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93a7.898 7.898 0 0 0-2.327-5.607zM7.994 14.52a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
-            Konfirmasi via WhatsApp
-          </a>
-
-          <a href="{{ route('cart.order.confirmation',$order->id) }}" class="btn-checkout-main">Lihat Pesanan</a>
-          <a href="{{ route('shop.index') }}" class="btn-shop-again">Lanjut Belanja</a>
+          @if($order->payment_redirect_url)
+            <a class="btn-checkout-main" href="{{ $order->payment_redirect_url }}">Bayar dengan Midtrans</a>
+            <p class="payment-security-note">Pilih metode pembayaran online di halaman Midtrans yang aman.</p>
+          @else
+            <div class="alert-soft">Link pembayaran tidak tersedia. Hubungi admin untuk bantuan.</div>
+          @endif
         </div>
       </div>
     </div>
   </div>
 </main>
-<script>
-function copyRek(){
-  const v=document.getElementById('rekVal').innerText.trim();
-  navigator.clipboard.writeText(v).then(()=> alert('No. Rekening tersalin: '+v));
-}
-</script>
 @endsection

@@ -1,16 +1,18 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
-
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ShopController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\WishlistController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\AdminChatController;
 use App\Http\Controllers\AdminController;
-
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\RegionController;
+use App\Http\Controllers\ShippingController;
+use App\Http\Controllers\ShopController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\AuthAdmin;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,6 +56,12 @@ Route::get('/hubungi-kami', [HomeController::class, 'contact'])
 Route::post('/contact/store', [HomeController::class, 'contact_store'])
     ->name('home.contact.store');
 
+Route::get('/api/wilayah/provinces', [RegionController::class, 'provinces'])->name('regions.provinces');
+Route::get('/api/wilayah/regencies/{province}', [RegionController::class, 'regencies'])->name('regions.regencies');
+Route::get('/api/wilayah/districts/{regency}', [RegionController::class, 'districts'])->name('regions.districts');
+Route::get('/api/wilayah/villages/{district}', [RegionController::class, 'villages'])->name('regions.villages');
+Route::post('/api/rajaongkir/rates', [ShippingController::class, 'rates'])->middleware('auth')->name('shipping.rates');
+Route::post('/payment/midtrans/notification', [CartController::class, 'midtransNotification'])->name('midtrans.notification');
 
 /*
 |--------------------------------------------------------------------------
@@ -85,7 +93,6 @@ Route::prefix('keranjang')->group(function () {
         ->name('cart.clear');
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | WISHLIST / FAVORIT ROUTES
@@ -115,7 +122,6 @@ Route::prefix('favorit')->group(function () {
         ->name('wishlist.move.to.cart');
 });
 
-
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/akun-dashboard', [UserController::class, 'index'])
@@ -140,6 +146,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/checkout', [CartController::class, 'checkout'])
         ->name('cart.checkout');
 
+    Route::post('/checkout/address-region', [CartController::class, 'saveAddressRegion'])
+        ->name('cart.address.region');
+
     // Menyimpan pesanan
     Route::post('/place-an-order', [CartController::class, 'place_an_order'])
         ->name('cart.place.an.order');
@@ -148,15 +157,42 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/checkout/payment', [CartController::class, 'payment'])
         ->name('checkout.payment');
 
+    // Validasi transfer: bukti dikirim via WhatsApp → status menunggu verifikasi admin
+    Route::post('/checkout/payment/confirm', [CartController::class, 'confirmPaymentProof'])
+        ->name('checkout.payment.confirm');
+
     // Halaman konfirmasi pesanan
     Route::get('/order-confirmation/{order}', [CartController::class, 'orderConfirmation'])
         ->name('cart.order.confirmation');
+
+    /*
+    |--------------------------------------------------------------------------
+    | CHAT PEMBELI (percakapan dengan penjual/admin)
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/akun-chat', [ChatController::class, 'index'])
+        ->name('user.chat.index');
+
+    Route::get('/akun-chat/refresh', [ChatController::class, 'refresh'])
+        ->name('user.chat.refresh');
+
+    Route::post('/akun-chat/start', [ChatController::class, 'start'])
+        ->name('user.chat.start');
+
+    Route::get('/akun-chat/{conversation}', [ChatController::class, 'show'])
+        ->name('user.chat.show');
+
+    Route::post('/akun-chat/{conversation}/messages', [ChatController::class, 'store'])
+        ->name('user.chat.store');
+
+    Route::post('/akun-chat/{conversation}/read', [ChatController::class, 'read'])
+        ->name('user.chat.read');
 });
 
 Route::prefix('admin')
     ->middleware(['auth', AuthAdmin::class])
     ->group(function () {
-
 
         Route::get('/', [AdminController::class, 'index'])
             ->name('admin.index');
@@ -197,7 +233,6 @@ Route::prefix('admin')
         Route::delete('/category/{id}/delete', [AdminController::class, 'category_delete'])
             ->name('admin.category.delete');
 
-
         Route::get('/products', [AdminController::class, 'products'])
             ->name('admin.products');
 
@@ -219,8 +254,6 @@ Route::prefix('admin')
         Route::delete('/product/{id}/delete', [AdminController::class, 'product_delete'])
             ->name('admin.product.delete');
 
-
-
         Route::get('/orders', [AdminController::class, 'orders'])
             ->name('admin.orders');
 
@@ -230,9 +263,8 @@ Route::prefix('admin')
         Route::put('/order/update-status', [AdminController::class, 'update_order_status'])
             ->name('admin.order.status.update');
 
-            Route::delete('/order/{id}/delete', [AdminController::class, 'order_delete'])
-             ->name('admin.order.delete');
-
+        Route::delete('/order/{id}/delete', [AdminController::class, 'order_delete'])
+            ->name('admin.order.delete');
 
         Route::get('/slides', [AdminController::class, 'slides'])
             ->name('admin.slides');
@@ -251,8 +283,6 @@ Route::prefix('admin')
 
         Route::delete('/slide/{id}/delete', [AdminController::class, 'slide_delete'])
             ->name('admin.slide.delete');
-
-
 
         Route::get('/contact', [AdminController::class, 'contacts'])
             ->name('admin.contacts');
@@ -281,6 +311,26 @@ Route::prefix('admin')
         Route::get('/search', [AdminController::class, 'search'])
             ->name('admin.search');
 
+        /*
+        |--------------------------------------------------------------------------
+        | CHAT PEMBELI (inbox penjual/admin)
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/chats', [AdminChatController::class, 'index'])
+            ->name('admin.chats');
+
+        Route::get('/chats/refresh', [AdminChatController::class, 'refresh'])
+            ->name('admin.chats.refresh');
+
+        Route::get('/chats/{conversation}', [AdminChatController::class, 'show'])
+            ->name('admin.chats.show');
+
+        Route::post('/chats/{conversation}/messages', [AdminChatController::class, 'store'])
+            ->name('admin.chats.store');
+
+        Route::post('/chats/{conversation}/read', [AdminChatController::class, 'read'])
+            ->name('admin.chats.read');
 
         Route::get('/akun/password', [AdminController::class, 'editPassword'])
             ->name('account.admin.password.edit');

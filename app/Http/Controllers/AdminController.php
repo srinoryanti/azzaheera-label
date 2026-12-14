@@ -66,19 +66,19 @@ class AdminController extends Controller
             Where created_at Between ? And ?
             ", [$startDateTime, $endDateTime]);
 
+            // Chart bulanan: tahun berjalan sesuai rentang terpilih, 12 baris bulan (tanpa duplikat lintas tahun)
             $monthlyDatas = DB::select("SELECT M.id As MonthNo, M.name As MonthName,
             IFNULL(D.TotalAmount,0) As TotalAmount,
             IFNULL(D.TotalOrderedAmount,0) As TotalOrderedAmount,
             IFNULL(D.TotalDeliveredAmount,0) As TotalDeliveredAmount,
             IFNULL(D.TotalCanceledAmount, 0) As TotalCanceledAmount FROM month_names M
-            LEFT JOIN (Select DATE_FORMAT(created_at, '%b') As MonthName,
-            MONTH(created_at) As MonthNo,
+            LEFT JOIN (Select MONTH(created_at) As MonthNo,
             sum(total) As TotalAmount,
-            sum(if (status='ordered', total,0)) As TotalOrderedAmount,
+            sum(if (status IN ('ordered','pending_payment','waiting_verification','processing','shipped'), total,0)) As TotalOrderedAmount,
             sum(if (status='delivered', total,0)) As TotalDeliveredAmount,
             sum(if (status='canceled', total,0)) As TotalCanceledAmount
-            From orders GROUP BY YEAR (created_at), MONTH(created_at), DATE_FORMAT(created_at, '%b')
-            Order By MONTH(created_at)) D On D.MonthNo=M.id");
+            From orders Where YEAR(created_at) = YEAR(?)
+            Group By MONTH(created_at)) D On D.MonthNo=M.id", [$startDateTime]);
 
             $AmountM = implode(',', collect($monthlyDatas)->pluck('TotalAmount')->toArray());
             $OrderedAmountM = implode(',', collect($monthlyDatas)->pluck('TotalOrderedAmount')->toArray());
@@ -178,6 +178,11 @@ class AdminController extends Controller
     public function brand_delete($id){
 
         $brand = Brand::findOrFail($id);
+
+        // FK products.brand_id CASCADE — hapus brand akan menghapus produk & riwayat item order.
+        if (Product::where('brand_id', $brand->id)->exists()) {
+            return back()->with('error', 'Brand tidak dapat dihapus karena masih digunakan produk. Pindahkan/hapus produknya terlebih dahulu.');
+        }
 
         if ($brand->image && Storage::disk('public')->exists('brands/'.$brand->image)) {
             Storage::disk('public')->delete('brands/'.$brand->image);
@@ -314,6 +319,11 @@ class AdminController extends Controller
     public function category_delete($id){
         $category = Category::findOrFail($id);
 
+        // FK products.category_id CASCADE — hapus kategori akan menghapus produk & riwayat item order.
+        if (Product::where('category_id', $category->id)->exists()) {
+            return back()->with('error', 'Kategori tidak dapat dihapus karena masih digunakan produk. Pindahkan/hapus produknya terlebih dahulu.');
+        }
+
         // Hapus gambar dari storage jika ada
         if ($category->image && Storage::disk('public')->exists('categories/' . $category->image)) {
             Storage::disk('public')->delete('categories/' . $category->image);
@@ -363,6 +373,7 @@ class AdminController extends Controller
             "stock_status" => 'nullable',
             "featured" => 'required|boolean',
             "quantity" => 'required|integer|min:0',
+            "weight" => 'required|integer|min:1|max:100000',
             "image" => 'required|image|mimes:png,jpg,jpeg|max:2048',
             "images" => 'nullable|array|max:10',
             "images.*" => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
@@ -386,6 +397,7 @@ class AdminController extends Controller
         $product->stock_status = ((int) $request->quantity > 0) ? 'instock' : 'outofstock';
         $product->featured = $request->featured;
         $product->quantity = $request->quantity;
+        $product->weight = $request->weight;
         $product->category_id = $request->category_id;
         $product->brand_id = $request->brand_id;
         $product->sizes = $this->normalizeSizes($request->input('sizes'));
@@ -454,6 +466,7 @@ class AdminController extends Controller
             "stock_status" => 'nullable',
             "featured" => 'required|boolean',
             "quantity" => 'required|integer|min:0',
+            "weight" => 'required|integer|min:1|max:100000',
             "image" => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
             "images" => 'nullable|array|max:10',
             "images.*" => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
@@ -480,6 +493,7 @@ class AdminController extends Controller
         $product->stock_status = ((int) $request->quantity > 0) ? 'instock' : 'outofstock';
         $product->featured = $request->featured;
         $product->quantity = $request->quantity;
+        $product->weight = $request->weight;
         $product->category_id = $request->category_id;
         $product->brand_id = $request->brand_id;
         $product->sizes = $this->normalizeSizes($request->input('sizes'));
@@ -636,6 +650,11 @@ if ($request->hasFile('images')) {
     {
         $product = Product::findOrFail($id);
 
+        // FK order_items.product_id CASCADE — hapus produk akan menghapus riwayat item order.
+        if (OrderItem::where('product_id', $product->id)->exists()) {
+            return back()->with('error', 'Produk tidak dapat dihapus karena sudah ada di riwayat pesanan. Nonaktifkan via stok 0 bila perlu.');
+        }
+
         // Delete main image
         if ($product->image && Storage::disk('public')->exists('products/' . $product->image)) {
     Storage::disk('public')->delete('products/' . $product->image);
@@ -691,6 +710,21 @@ public function update_order_status(Request $request)
     $order = Order::findOrFail($request->order_id);
 
     $oldStatus = $order->status;
+
+    $currentTransaction = Transaction::where('order_id', $order->id)->first();
+    if ($currentTransaction?->status === 'refunded') {
+        return back()->with('error', 'Pesanan yang sudah direfund tidak dapat diubah statusnya.');
+    }
+
+    if ($request->order_status === 'canceled') {
+        if (in_array($oldStatus, ['shipped', 'delivered'], true)) {
+            return back()->with('error', 'Pesanan yang sudah dikirim atau selesai tidak dapat dibatalkan.');
+        }
+
+        if ($currentTransaction?->mode === 'midtrans') {
+            return back()->with('error', 'Kelola status pembayaran transaksi ini melalui dashboard Midtrans sebelum membatalkan pesanan.');
+        }
+    }
 
     $order->status = $request->order_status;
 
@@ -770,15 +804,38 @@ public function update_order_status(Request $request)
         'Status pesanan berhasil diperbarui!'
     );
 }
+
     public function order_delete($id)
     {
-        $order = Order::findOrFail($id);
-        // Kembalikan stok dulu sebelum order + item-nya dihapus (cascade)
-        $order->load('orderItems');
-        $order->restoreStock();
-        $order->delete();
+        $result = DB::transaction(function () use ($id) {
+            $order = Order::with('orderItems')->lockForUpdate()->findOrFail($id);
+            $transaction = $order->transaction()->lockForUpdate()->first();
+
+            if ($order->status !== 'canceled') {
+                return 'not_canceled';
+            }
+            if ($transaction?->mode === 'midtrans') {
+                return 'midtrans';
+            }
+
+            // Idempotent: normally cancellation has returned stock already.
+            $order->restoreStock();
+            $order->delete();
+
+            return 'deleted';
+        });
+
+        if ($result !== 'deleted') {
+            $message = $result === 'midtrans'
+                ? 'Pesanan Midtrans disimpan sebagai riwayat pembayaran dan tidak dapat dihapus.'
+                : 'Hanya pesanan yang sudah dibatalkan yang dapat dihapus.';
+
+            return back()->with('error', $message);
+        }
+
         Cache::forget('admin.dashboard.v2');
-        return redirect()->route('admin.orders')->with('status','Order has been deleted successfully!');
+
+        return redirect()->route('admin.orders')->with('status', 'Pesanan berhasil dihapus.');
     }
     public function slides()
     {

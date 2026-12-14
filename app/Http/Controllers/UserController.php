@@ -9,12 +9,26 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
     public function index(){
+        $userId = Auth::user()->id;
+        $base = Order::where('user_id', $userId);
 
-        return view('user.index');
+        $totalPesanan = (clone $base)->count();
+        $aktif = (clone $base)->whereIn('status', ['waiting_verification', 'pending_payment', 'ordered', 'processing', 'shipped'])->count();
+        $selesai = (clone $base)->where('status', 'delivered')->count();
+
+        $recentOrders = Order::withCount('orderItems')
+            ->select('id', 'name', 'phone', 'subtotal', 'total', 'status', 'created_at', 'delivered_date')
+            ->where('user_id', $userId)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('user.index', compact('totalPesanan', 'aktif', 'selesai', 'recentOrders'));
     }
 
     public function orders()
@@ -40,23 +54,40 @@ class UserController extends Controller
 
     public function order_cancel(Request $request)
     {
-        $order = Order::where('id', $request->order_id)
-            ->where('user_id', Auth::id())
-            ->first();
-        if (!$order || $order->status === "canceled") {
-            return back()->with('status', "Order has been cancelled successfully!");
-        }
-        if (!in_array($order->status, ["pending_payment", "waiting_verification"])) {
-            return back()->with('status', "Pesanan tidak dapat dibatalkan pada status ini.");
-        }
-        // Kembalikan stok yang dulu dikurangi saat order dibuat
-        $order->load('orderItems');
-        $order->restoreStock();
-        $order->status = "canceled";
-        $order->canceled_date = Carbon::now();
-        $order->save();
-        Transaction::where('order_id', $order->id)->update(['status' => 'declined']);
-        return back()->with('status', "Order has been cancelled successfully!");
+        $result = DB::transaction(function () use ($request) {
+            $order = Order::where('id', $request->order_id)
+                ->where('user_id', Auth::id())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->status === 'canceled') {
+                return 'already_canceled';
+            }
+            if (!in_array($order->status, ['pending_payment', 'waiting_verification', 'ordered'], true)) {
+                return 'not_cancellable';
+            }
+
+            $transaction = $order->transaction()->lockForUpdate()->first();
+            // Order Midtrans (pending_payment / sudah dibayar=ordered) tidak bisa
+            // dibatalkan sendiri — harus lewat dashboard Midtrans/admin.
+            // Order COD berstatus 'ordered' boleh dibatalkan pembeli sebelum diproses.
+            if ($transaction?->mode === 'midtrans') {
+                return 'midtrans_pending';
+            }
+
+            $order->load('orderItems');
+            $order->restoreStock();
+            $order->update(['status' => 'canceled', 'canceled_date' => Carbon::now()]);
+            $transaction?->update(['status' => 'declined']);
+
+            return 'canceled';
+        });
+
+        return match ($result) {
+            'already_canceled', 'canceled' => back()->with('status', 'Pesanan berhasil dibatalkan.'),
+            'midtrans_pending' => back()->with('error', 'Pembayaran online masih diproses. Pesanan tidak dapat dibatalkan sampai status pembayaran dikonfirmasi oleh Midtrans.'),
+            default => back()->with('error', 'Pesanan tidak dapat dibatalkan pada status ini.'),
+        };
     }
 
     public function editPassword()

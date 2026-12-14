@@ -20,6 +20,7 @@ class Address extends Model
         'locality',
         'landmark',
         'country',
-        'isdefault'
+        'isdefault',
+        'province_code', 'regency_code', 'district_code', 'village_code', 'village_name',
     ];
 }

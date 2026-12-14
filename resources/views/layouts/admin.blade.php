@@ -7,7 +7,7 @@
     <title>{{ config('app.name', 'Laravel') }} — Admin</title>
     <link rel="icon" type="image/jpeg" href="{{ asset('assets/images/logowebsite.jpeg') }}">
 
-    {{-- Spark Admin: satu font Inter untuk semua fitur (sama dengan toko) --}}
+    {{-- Dashboard admin menggunakan Inter. --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -91,6 +91,17 @@
                 <li class="sidebar-menu-item">
                     <a href="{{ route('admin.reviews') }}" class="sidebar-menu-link {{ request()->routeIs('admin.review*') ? 'active' : '' }}">
                         <i class="bi bi-star"></i><span>Ulasan</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="{{ route('admin.chats') }}" class="sidebar-menu-link {{ request()->routeIs('admin.chats*') ? 'active' : '' }}">
+                        <i class="bi bi-chat-dots-fill"></i><span>Chat Pembeli</span>
+                        @php($adminChatUnread = \App\Models\Message::unreadCountFor(Auth::user()))
+                        <span class="badge rounded-pill ms-auto"
+                            data-chat-unread
+                            style="background:#D4AF37;color:#141414;font-size:10px;{{ $adminChatUnread > 0 ? '' : 'display:none;' }}">
+                            {{ $adminChatUnread > 99 ? '99+' : $adminChatUnread }}
+                        </span>
                     </a>
                 </li>
                 <li class="sidebar-menu-item">

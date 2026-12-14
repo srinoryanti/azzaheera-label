@@ -15,6 +15,28 @@ use Tests\TestCase;
 
 class StockDeductionTest extends TestCase
 {
+    /** Payload COD valid: quote ongkir ditandatangani sama seperti ShippingController. */
+    private function codPayload($user, $addressId)
+    {
+        $region = [
+            'province_code' => '33', 'province_name' => 'Jawa Tengah',
+            'regency_code' => '33.10', 'regency_name' => 'Kudus',
+            'district_code' => '33.10.08', 'district_name' => 'Gebog',
+            'village_code' => '33.10.08.2001', 'village_name' => 'Gebog',
+        ];
+        $fingerprint = hash('sha256', Cart::instance('cart')->content()
+            ->map(fn ($item) => $item->id.':'.$item->qty.':'.$item->price.':'.($item->options->color ?? '').':'.($item->options->size ?? ''))->sort()->implode('|'));
+        $payload = json_encode([
+            'courier' => 'jne', 'courier_name' => 'JNE', 'service' => 'REG', 'cost' => 10000, 'etd' => '2',
+            'user_id' => $user->id, 'destination_id' => 1,
+            'destination' => $region + ['zip_code' => '59333'],
+            'cart' => $fingerprint, 'expires' => now()->addMinutes(20)->timestamp,
+        ]);
+
+        return ['shipping_quote' => base64_encode($payload).'.'.hash_hmac('sha256', $payload, config('app.key')),
+                'address_choice' => (string) $addressId, 'payment_method' => 'cod'] + $region;
+    }
+
     public function test_place_order_decrements_and_cancel_restores()
     {
         DB::beginTransaction();
@@ -45,7 +67,7 @@ class StockDeductionTest extends TestCase
             $product->brand_id = $brandId;
             $product->save();
 
-            Address::updateOrCreate(
+            $address = Address::updateOrCreate(
                 ['user_id' => $user->id, 'isdefault' => 1],
                 ['name' => 'Tester', 'phone' => '0811', 'zip' => '59333', 'state' => 'Jawa Tengah',
                  'city' => 'Kudus', 'address' => 'Jl Tes', 'locality' => 'Gebog',
@@ -59,7 +81,7 @@ class StockDeductionTest extends TestCase
                 'id' => $product->id, 'name' => $product->name,
                 'quantity' => 2, 'price' => 50000,
             ])->assertRedirect();
-            $this->post(route('cart.place.an.order'))->assertRedirect(route('checkout.payment'));
+            $this->post(route('cart.place.an.order'), $this->codPayload($user, $address->id))->assertRedirect();
 
             $order = Order::latest('id')->firstOrFail();
             $this->assertTrue((bool) $order->stock_deducted);
@@ -79,7 +101,7 @@ class StockDeductionTest extends TestCase
                 'id' => $product->id, 'name' => $product->name,
                 'quantity' => 3, 'price' => 50000,
             ])->assertRedirect();
-            $this->post(route('cart.place.an.order'))->assertRedirect(route('checkout.payment'));
+            $this->post(route('cart.place.an.order'), $this->codPayload($user, $address->id))->assertRedirect();
             $order2 = Order::latest('id')->firstOrFail();
             $this->assertEquals(7, $product->fresh()->quantity);
 
@@ -98,15 +120,19 @@ class StockDeductionTest extends TestCase
             $this->assertTrue((bool) $order2->fresh()->stock_deducted);
 
             // 5. Stok tidak cukup -> place order ditolak, stok tidak berubah
+            // (keranjang diisi saat stok cukup, lalu stok DB diturunkan — meniru race antar pembeli)
             $this->actingAs($user);
             Cart::instance('cart')->destroy();
-            $product->quantity = 1;
+            $product->quantity = 10;
             $product->save();
             $this->post(route('cart.add'), [
                 'id' => $product->id, 'name' => $product->name,
                 'quantity' => 5, 'price' => 50000,
             ])->assertRedirect();
-            $this->post(route('cart.place.an.order'))->assertRedirect(route('cart.index'));
+            $product->quantity = 1;
+            $product->save();
+            $this->post(route('cart.place.an.order'), $this->codPayload($user, $address->id))
+                ->assertRedirect(route('cart.index'));
             $this->assertEquals(1, $product->fresh()->quantity);
         } finally {
             DB::rollBack();

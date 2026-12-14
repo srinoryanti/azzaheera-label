@@ -51,6 +51,8 @@
 <main class="srch-page">
     <div class="srch-wrap">
 
+        @include('partials.flash')
+
         <div class="srch-head">
             <h2>Hasil Pencarian</h2>
 

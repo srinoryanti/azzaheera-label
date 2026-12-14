@@ -477,6 +477,8 @@
 
   <div class="container mw-1620 bg-white border-radius-10">
 
+    @include('partials.flash')
+
     <div class="mb-3 mb-xl-5 pt-1 pb-4"></div>
 
     <section class="hot-deals container">

@@ -31,7 +31,7 @@
                         <td>{{ $category->slug }}</td>
                         <td>
                             <img src="{{ asset('storage/categories/' . $category->image) }}"
-                                onerror="this.onerror=null; this.src='{{ asset('images/no-image.png') }}';"
+                                onerror="this.onerror=null; this.src='{{ asset('images/no-image.svg') }}';"
                                 alt="{{ $category->name }}" class="img-thumb">
                         </td>
                         <td>

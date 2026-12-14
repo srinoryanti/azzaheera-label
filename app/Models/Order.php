@@ -26,6 +26,8 @@ class Order extends Model
         'zip',
         'status',
         'stock_deducted',
+        'shipping_cost', 'shipping_courier', 'shipping_service', 'shipping_etd',
+        'payment_token', 'payment_redirect_url',
     ];
 
     public function user()

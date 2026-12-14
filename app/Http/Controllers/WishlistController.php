@@ -78,12 +78,38 @@ class WishlistController extends Controller
             Cart::instance('wishlist')->remove($rowId);
             return redirect()->back()->with('error', 'Produk sudah tidak tersedia.');
         }
+        $options = $item->options->toArray();
+        $color = $options['color'] ?? null;
+        $size = trim((string) ($options['size'] ?? ''));
+        if ($product->colors->isNotEmpty() && !$product->colors->contains('color', $color)) {
+            return redirect()->route('shop.product.details', ['product_slug' => $product->slug])
+                ->with('error', 'Pilih warna produk terlebih dahulu sebelum memasukkannya ke keranjang.');
+        }
+        $availableSizes = array_filter(array_map('trim', explode(',', (string) $product->sizes)));
+        if ($availableSizes && ($size === '' || !in_array($size, $availableSizes, true))) {
+            return redirect()->route('shop.product.details', ['product_slug' => $product->slug])
+                ->with('error', 'Pilih ukuran produk terlebih dahulu sebelum memasukkannya ke keranjang.');
+        }
+        if ($product->quantity < $item->qty) {
+            return redirect()->back()->with('error', "Stok produk {$product->name} tidak mencukupi (sisa {$product->quantity}).");
+        }
+
+        $cart = Cart::instance('cart');
+        $existing = $cart->content()->first(function ($cartItem) use ($product, $color, $size) {
+            return (int) $cartItem->id === (int) $product->id
+                && ($cartItem->options->color ?? null) === $color
+                && ($cartItem->options->size ?? null) === ($size !== '' ? $size : null);
+        });
+        if ($existing && $existing->qty + $item->qty > $product->quantity) {
+            return redirect()->back()->with('error', "Stok produk {$product->name} tidak mencukupi untuk jumlah di keranjang (sisa {$product->quantity}).");
+        }
+
         $price = ($product->sale_price && $product->sale_price < $product->regular_price)
             ? $product->sale_price : $product->regular_price;
 
         // Tambahkan produk ke keranjang (options bawaan wishlist ikut pindah)
-        Cart::instance('cart')
-            ->add($product->id, $product->name, $item->qty, (float) $price, $item->options->toArray())
+        $cart
+            ->add($product->id, $product->name, $item->qty, (float) $price, $options)
             ->associate('App\Models\Product');
 
         // Hapus produk dari favorit

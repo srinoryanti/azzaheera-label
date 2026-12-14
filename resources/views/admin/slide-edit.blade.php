@@ -39,7 +39,7 @@
                     @if($slide->image && file_exists(public_path('storage/slides/' . $slide->image)))
                         <img src="{{ asset('storage/slides/' . $slide->image) }}" alt="Slide Image" class="img-thumb"/>
                     @else
-                        <img src="{{ asset('images/no-image.png') }}" alt="No image" class="img-thumb"/>
+                        <img src="{{ asset('images/no-image.svg') }}" alt="No image" class="img-thumb"/>
                     @endif
                 </div>
                 @endif

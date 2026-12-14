@@ -21,6 +21,28 @@ class ProductColorFlowTest extends TestCase
         return ($p->sale_price && $p->sale_price < $p->regular_price) ? $p->sale_price : $p->regular_price;
     }
 
+    /** Bangun payload place-order COD yang valid (quote ongkir ditandatangani sama seperti ShippingController). */
+    private function codPayload($user, $addressId)
+    {
+        $region = [
+            'province_code' => '33', 'province_name' => 'Jawa Tengah',
+            'regency_code' => '33.10', 'regency_name' => 'Kudus',
+            'district_code' => '33.10.08', 'district_name' => 'Gebog',
+            'village_code' => '33.10.08.2001', 'village_name' => 'Gebog',
+        ];
+        $fingerprint = hash('sha256', Cart::instance('cart')->content()
+            ->map(fn ($item) => $item->id.':'.$item->qty.':'.$item->price.':'.($item->options->color ?? '').':'.($item->options->size ?? ''))->sort()->implode('|'));
+        $payload = json_encode([
+            'courier' => 'jne', 'courier_name' => 'JNE', 'service' => 'REG', 'cost' => 10000, 'etd' => '2',
+            'user_id' => $user->id, 'destination_id' => 1,
+            'destination' => $region + ['zip_code' => '59333'],
+            'cart' => $fingerprint, 'expires' => now()->addMinutes(20)->timestamp,
+        ]);
+
+        return ['shipping_quote' => base64_encode($payload).'.'.hash_hmac('sha256', $payload, config('app.key')),
+                'address_choice' => (string) $addressId, 'payment_method' => 'cod'] + $region;
+    }
+
     public function test_color_variant_cart_checkout_order_flow()
     {
         DB::beginTransaction();
@@ -115,15 +137,22 @@ class ProductColorFlowTest extends TestCase
             $checkoutPage = $this->get(route('cart.checkout'))->assertOk();
             $checkoutPage->assertSee('Putih')->assertSee('Hitam');
 
-            // 8. Place order -> options JSON tersimpan per item
-            $this->post(route('cart.place.an.order'))->assertRedirect(route('checkout.payment'));
+            // 8. Place order COD -> options JSON tersimpan per item, redirect konfirmasi
+            $address = Address::where('user_id', $user->id)->latest('id')->firstOrFail();
+            // Alamat lama user asli bisa sudah punya kode wilayah lain; kosongkan
+            // agar place-order mengisi dari quote (jalur backfill legacy).
+            $address->update(['province_code' => null, 'regency_code' => null, 'district_code' => null, 'village_code' => null, 'village_name' => null]);
+            $response = $this->post(route('cart.place.an.order'), $this->codPayload($user, $address->id));
+            $response->assertSessionHasNoErrors()->assertSessionMissing('error');
             $order = Order::latest('id')->firstOrFail();
+            $response->assertRedirect(route('cart.order.confirmation', $order->id));
+            $this->assertEquals('ordered', $order->status);
             $opts = $order->orderItems->map(fn($i) => $i->options ? json_decode($i->options, true)['color'] ?? null : null);
             $this->assertContains('Putih', $opts);
             $this->assertContains('Hitam', $opts);
 
-            // 9. Halaman payment + detail pesanan menampilkan warna
-            $this->get(route('checkout.payment'))->assertOk()->assertSee('Putih');
+            // 9. Halaman konfirmasi (COD tidak ke payment) + detail pesanan menampilkan warna
+            $this->get(route('cart.order.confirmation', $order->id))->assertOk()->assertSee('Putih');
             $this->get(route('user.order.details', ['order_id' => $order->id]))->assertOk()->assertSee('Putih');
         } finally {
             DB::rollBack();

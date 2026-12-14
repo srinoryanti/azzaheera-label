@@ -71,6 +71,8 @@
         <!-- Judul Halaman -->
         <h1 class="shop-title text-center">Koleksi Produk</h1>
 
+        @include('partials.flash')
+
         <div class="row">
             <div class="col-lg-12">
                 <div class="row justify-content-center">

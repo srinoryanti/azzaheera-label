@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
     <style>
@@ -67,13 +67,15 @@
 
             <h2 class="page-title">Pesanan Saya</h2>
 
+            @include('partials.flash')
+
             <div class="row">
 
-                <div class="col-lg-2">
+                <div class="col-lg-3 mb-4">
                     @include('user.account-nav')
                 </div>
 
-                <div class="col-lg-10">
+                <div class="col-lg-9">
 
                     <div class="wg-table table-all-user">
 

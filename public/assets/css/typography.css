@@ -1,7 +1,8 @@
-/* Azzahera Label Typography System - SSOT: satu font Inter untuk semua fitur */
+/* Azzahera Label Typography System */
 :root{
   --font-primary:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --font-accent:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-heading:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-accent:var(--font-heading);
   /* Scale - berdasarkan style.css + index */
   --text-display: clamp(30px,4.5vw,64px); /* slideshow h2 - H1 display */
   --text-h1: 1.75rem; /* 28px - section-title / page-title */
@@ -28,7 +29,7 @@ html{font-family:var(--font-primary);}
 body{font-family:var(--font-primary);font-size:var(--text-body);line-height:var(--leading-body);font-weight:var(--weight-regular);color:#222;}
 
 /* Hierarchy utilities - gunakan class ini, jangan hardcode font-size */
-.text-display{font-family:var(--font-primary);font-size:var(--text-display);line-height:var(--leading-tight);font-weight:var(--weight-regular);}
+.text-display{font-family:var(--font-heading);font-size:var(--text-display);line-height:var(--leading-tight);font-weight:var(--weight-regular);}
 .text-display-bold{font-weight:var(--weight-bold);}
 .text-h1{font-size:var(--text-h1);line-height:var(--leading-heading);font-weight:var(--weight-bold);}
 .text-h2{font-size:var(--text-h2);line-height:var(--leading-heading);font-weight:var(--weight-semibold);}
@@ -46,8 +47,10 @@ body{font-family:var(--font-primary);font-size:var(--text-body);line-height:var(
 .text-price{font-size:var(--text-body-sm);line-height:1.4;font-weight:var(--weight-semibold);}
 .text-price s{font-size:var(--text-body-sm);font-weight:var(--weight-regular);}
 
-/* Override: pastikan semua heading/body pakai Inter (satu font) */
-h1,.h1,h2,.h2,h3,.h3,h4,.h4,h5,.h5,h6,.h6,p,span,a,li,td,th,label,button,input,textarea,select{font-family:var(--font-primary);}
+/* Isi memakai Inter; heading, navigasi, dan tombol memakai Poppins. */
+h1,.h1,h2,.h2,h3,.h3,h4,.h4,h5,.h5,h6,.h6{font-family:var(--font-heading);}
+p,span,a,li,td,th,label,input,textarea,select{font-family:var(--font-primary);}
+nav,nav a,nav button,.navigation a,.navigation button,.header__menu a,.mobile-nav a{font-family:var(--font-heading);}
 
 /* Table header selalu label */
 .table thead th, .order-info-table th, .checkout-totals th{font-family:var(--font-primary);font-size:var(--text-caption);font-weight:var(--weight-semibold);letter-spacing:.3px;text-transform:uppercase;line-height:var(--leading-label);}
@@ -56,7 +59,7 @@ h1,.h1,h2,.h2,h3,.h3,h4,.h4,h5,.h5,h6,.h6,p,span,a,li,td,th,label,button,input,t
 /* Badge/Caption */
 .badge{font-size:var(--text-caption) !important;font-weight:var(--weight-bold) !important;line-height:var(--leading-label) !important;}
 /* Button */
-.btn{font-family:var(--font-primary);font-size:var(--text-small);font-weight:var(--weight-semibold);line-height:1.2;}
+.btn,button,.btn-azzahera{font-family:var(--font-heading);font-size:var(--text-small);font-weight:var(--weight-semibold);line-height:1.2;}
 /* Form label */
 label, .body-title{font-size:var(--text-caption);font-weight:var(--weight-semibold);letter-spacing:.2px;text-transform:uppercase;}
 /* Helper / small */
@@ -64,7 +67,7 @@ small, .small, .text-muted{font-size:var(--text-caption);line-height:var(--leadi
 
 /* === OVERRIDES: Harmonisasi dengan SSOT Halaman Utama === */
 /* About */
-.about-title{font-size:var(--text-h1) !important;line-height:var(--leading-heading) !important;font-weight:var(--weight-bold) !important;}
+.about-title{font-family:var(--font-heading);font-size:var(--text-h1) !important;line-height:var(--leading-heading) !important;font-weight:var(--weight-bold) !important;}
 .about-subtitle{font-size:var(--text-body) !important;line-height:var(--leading-body) !important;}
 .about-section-title{font-size:var(--text-h2) !important;font-weight:var(--weight-bold) !important;}
 .about-description{font-size:var(--text-body-sm) !important;line-height:1.9 !important;}
@@ -77,8 +80,9 @@ small, .small, .text-muted{font-size:var(--text-caption);line-height:var(--leadi
 .btn-azzahera{font-size:var(--text-small) !important;font-weight:var(--weight-semibold) !important;}
 
 /* Shop */
-.shop-title{font-size:var(--text-h1) !important;font-weight:var(--weight-bold) !important;line-height:var(--leading-heading) !important;}
+.shop-title{font-family:var(--font-heading);font-size:var(--text-h1) !important;font-weight:var(--weight-bold) !important;line-height:var(--leading-heading) !important;}
 .product-card .card-title, .pc__title{font-size:var(--text-h6) !important;font-weight:var(--weight-bold) !important;}
+.product-card .card-title, .pc__title, .product-card .product-price, .product-card__price, .product-single__name, .product-single__price, .product-single__description, .product-description, .pd-title, .pd-price, .pd-shortdesc, .pd-tabbody{font-family:var(--font-primary) !important;}
 .product-card .product-price, .product-card__price{font-size:var(--text-body-sm) !important;}
 .product-card__price s{font-size:var(--text-body-sm) !important;}
 

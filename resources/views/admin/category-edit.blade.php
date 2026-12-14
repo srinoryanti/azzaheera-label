@@ -24,7 +24,7 @@
             <div class="col-12">
                 <label class="form-label">Upload Gambar <span class="text-danger">*</span></label>
                 <div class="mb-2" id="imgpreview" style="{{ $category->image ? '' : 'display:none' }}">
-                    <img src="{{ $category->image ? asset('storage/categories/' . $category->image) : asset('images/no-image.png') }}" alt="{{ $category->name }}" class="img-thumb" width="120">
+                    <img src="{{ $category->image ? asset('storage/categories/' . $category->image) : asset('images/no-image.svg') }}" alt="{{ $category->name }}" class="img-thumb" width="120">
                 </div>
                 <input type="file" id="myFile" name="image" class="form-control" accept="image/*">
                 @error('image')<div class="text-danger small">{{ $message }}</div>@enderror

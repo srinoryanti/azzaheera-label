@@ -35,9 +35,9 @@
                         <td>
                             <div class="cell-main">
                                 @if($product->image)
-                                    <img src="{{ Storage::url('products/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy" class="img-thumb" onerror="this.onerror=null; this.src='{{ asset('images/no-image.png') }}';">
+                                    <img src="{{ Storage::url('products/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy" class="img-thumb" onerror="this.onerror=null; this.src='{{ asset('images/no-image.svg') }}';">
                                 @else
-                                    <img src="{{ asset('images/no-image.png') }}" alt="No image" loading="lazy" class="img-thumb">
+                                    <img src="{{ asset('images/no-image.svg') }}" alt="No image" loading="lazy" class="img-thumb">
                                 @endif
                                 <div class="cell-text">
                                     <a href="{{ route('admin.product.edit', ['id' => $product->id]) }}" class="cell-title" title="{{ $product->name }}">{{ $product->name }}</a>

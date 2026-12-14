@@ -36,7 +36,7 @@
                                     class="img-thumb">
                             @else
                                 <img
-                                    src="{{ asset('images/no-image.png') }}"
+                                    src="{{ asset('images/no-image.svg') }}"
                                     alt="No Image"
                                     class="img-thumb">
                             @endif

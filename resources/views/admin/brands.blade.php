@@ -33,7 +33,7 @@
                                 <img src="{{ asset('storage/brands/' . $brand->image) }}"
                                     alt="{{ $brand->name }}" class="img-thumb">
                             @else
-                                <img src="{{ asset('images/no-image.png') }}" alt="No image"
+                                <img src="{{ asset('images/no-image.svg') }}" alt="No image"
                                     class="img-thumb">
                             @endif
                         </td>

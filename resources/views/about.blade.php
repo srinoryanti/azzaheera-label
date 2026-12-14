@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-{{-- Ikon halaman Tentang Kami (font mengikuti font global situs: Inter) --}}
+{{-- Ikon halaman Tentang Kami --}}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 @endpush
 
@@ -26,6 +26,7 @@
     }
 
     .about-page h1, .about-page h2, .about-page h3, .about-page h4, .about-page h5,
+    .about-page h6 { font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif; }
     .about-page p, .about-page span, .about-page a, .about-page li, .about-page small {
         font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     }

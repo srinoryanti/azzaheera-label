@@ -3,9 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Models\Order;
-use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class ExpirePendingOrders extends Command
 {
@@ -17,21 +17,36 @@ class ExpirePendingOrders extends Command
     public function handle()
     {
         $hours = (int) $this->option('hours');
+        $expired = 0;
 
-        $orders = Order::with('orderItems')
-            ->where('status', 'pending_payment')
+        // Order Midtrans dikecualikan: masa berlaku & status final ditentukan
+        // notifikasi Midtrans (expire/deny), bukan command lokal.
+        $orders = Order::where('status', 'pending_payment')
             ->where('created_at', '<', Carbon::now()->subHours($hours))
+            ->whereDoesntHave('transaction', fn ($q) => $q->where('mode', 'midtrans'))
             ->get();
 
         foreach ($orders as $order) {
-            $order->restoreStock();
-            $order->status = 'canceled';
-            $order->canceled_date = Carbon::now();
-            $order->save();
-            Transaction::where('order_id', $order->id)->update(['status' => 'declined']);
+            $cancelled = DB::transaction(function () use ($order) {
+                $locked = Order::with('orderItems')->lockForUpdate()->find($order->id);
+                if (! $locked || $locked->status !== 'pending_payment') {
+                    return false;
+                }
+                $locked->restoreStock();
+                $locked->update([
+                    'status' => 'canceled',
+                    'canceled_date' => Carbon::now(),
+                ]);
+                $locked->transaction()->update(['status' => 'declined']);
+
+                return true;
+            });
+            if ($cancelled) {
+                $expired++;
+            }
         }
 
-        $this->info("Expired {$orders->count()} pending order(s).");
+        $this->info("Expired {$expired} pending order(s).");
 
         return self::SUCCESS;
     }

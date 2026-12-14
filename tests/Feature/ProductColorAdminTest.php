@@ -36,7 +36,7 @@ class ProductColorAdminTest extends TestCase
                 'name' => 'Tes Varian Warna', 'slug' => 'tes-varian-warna-xyz',
                 'short_description' => 'short', 'description' => 'long',
                 'regular_price' => 100000, 'SKU' => 'TES-WARNA-1', 'stock_status' => 'instock',
-                'featured' => 0, 'quantity' => 5, 'image' => $img,
+                'featured' => 0, 'quantity' => 5, 'weight' => 500, 'image' => $img,
                 'category_id' => $category->id, 'brand_id' => $brandId,
                 'colors' => [
                     ['name' => 'Pink', 'color_code' => '#ffc0cb', 'image' => $c1],
@@ -67,7 +67,7 @@ class ProductColorAdminTest extends TestCase
                 'id' => $product->id, 'name' => 'Tes Varian Warna', 'slug' => 'tes-varian-warna',
                 'short_description' => 'short', 'description' => 'long',
                 'regular_price' => 100000, 'SKU' => 'TES-WARNA-1', 'stock_status' => 'instock',
-                'featured' => 0, 'quantity' => 5,
+                'featured' => 0, 'quantity' => 5, 'weight' => 500,
                 'category_id' => $category->id, 'brand_id' => $brandId,
                 'colors' => [
                     ['id' => $pinkId, 'name' => 'Pink Muda', 'color_code' => '#ffc0cb'],
@@ -89,7 +89,7 @@ class ProductColorAdminTest extends TestCase
                 'name' => 'Tes Tanpa Warna', 'slug' => 'tes-tanpa-warna-xyz',
                 'short_description' => 'short', 'description' => 'long',
                 'regular_price' => 50000, 'SKU' => 'TES-NOWARNA-1', 'stock_status' => 'instock',
-                'featured' => 0, 'quantity' => 5, 'image' => $img2,
+                'featured' => 0, 'quantity' => 5, 'weight' => 500, 'image' => $img2,
                 'category_id' => $category->id, 'brand_id' => $brandId,
             ])->assertRedirect(route('admin.products'));
             $plain = Product::where('slug', 'tes-tanpa-warna')->firstOrFail();

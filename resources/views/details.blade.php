@@ -52,7 +52,7 @@
   .product-color-dot { width: 76px; border-radius: 8px; border: 1px solid #ddd; cursor: pointer; transition: .2s; padding: 0; overflow: hidden; background: #fff; display: flex; flex-direction: column; align-items: stretch; }
   .product-color-dot__img { width: 100%; height: 84px; object-fit: cover; display: block; background: #f5f5f5; }
   .product-color-dot__initial { width: 100%; height: 84px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #111; background: #f5f5f5; }
-  .product-color-dot__name { display: block; font-size: 11px; font-weight: 600; color: #333; text-align: center; padding: 5px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #eee; }
+  .product-color-dot__name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; font-size: 11px; font-weight: 600; color: #333; text-align: center; padding: 5px 4px; border-top: 1px solid #eee; min-height: 2.7em; }
   .product-color-dot:hover { transform: none; border-color: #111; }
   .product-color-dot.active { border-color: #111; box-shadow: none; }
   .product-color-dot.active .product-color-dot__name { color: #111; font-weight: 800; }
@@ -76,15 +76,20 @@
   .btn-addtocart:hover { background: #000; color: #fff; }
   .btn-addtocart:disabled { background: #eee; color: #999; cursor: not-allowed; }
   /* Favorit jadi teks polos seperti web online, tanpa lingkaran box */
-  .btn-wish { width: auto; height: auto; flex-shrink: 0; border: none; border-radius: 0; background: transparent; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #111; transition: .15s; text-decoration: none; font-size: 14px; padding: 0; }
+  .btn-wish { width: auto; height: auto; min-height: 44px; flex-shrink: 0; border: none; border-radius: 0; background: transparent; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #111; transition: .15s; text-decoration: none; font-size: 14px; padding: 0; }
   .btn-wish:hover { border-color: transparent; background: transparent; text-decoration: underline; }
   .btn-wish.filled-heart { color: #111; border-color: transparent; background: transparent; }
   .btn-wish svg { width: 18px; height: 18px; }
 
+  /* Chat dengan penjual */
+  .btn-chat-seller { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin-top: 20px; height: 48px; border: 1.5px solid #D4AF37; border-radius: 0; background: #fff; color: #9c7c2a; font-weight: 700; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; cursor: pointer; transition: .18s; text-decoration: none; padding: 0 20px; box-sizing: border-box; }
+  .btn-chat-seller:hover { background: #D4AF37; color: #141414; border-color: #D4AF37; }
+  .btn-chat-seller svg { width: 17px; height: 17px; }
+
   .pd-meta { margin-top: 24px; border-top: none; padding-top: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
   .pd-meta .meta-item { display: flex; gap: 8px; color: #777; }
   .pd-meta .meta-item label { min-width: 70px; font-weight: 400; text-transform: uppercase; font-size: 12px; letter-spacing: .4px; padding-top: 1px; }
-  .pd-meta .meta-item span { color: #333; }
+  .pd-meta .meta-item span { color: #333; overflow-wrap: anywhere; }
 
   /* Tabs polos: tanpa box, hanya garis bawah */
   .pd-tabs { margin-top: 40px; }
@@ -132,14 +137,18 @@
     .pd-title { font-size: 22px; }
     .pd-price { font-size: 22px; }
     .pd-pricebox { padding: 0; }
-    .btn-addtocart { min-width: 0; }
-    /* qty full-width di baris tersendiri, tombol + wishlist di baris bawah */
-    .pd-buyrow .qty-control { flex: 1 0 100%; width: 100%; }
-    .pd-buyrow .qty-control__number { flex: 1; width: auto; }
-    .pd-buyrow .btn-addtocart { min-width: 0; }
+    /* Breadcrumb panjang: bungkus, jangan terpotong */
+    .pd-breadcrumb { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.6; }
+    /* Qty tetap ringkas di satu baris dengan tombol beli */
+    .pd-buyrow { gap: 10px; flex-wrap: wrap; }
+    .pd-buyrow .qty-control { flex: 0 0 auto; width: auto; height: 48px; }
+    .pd-buyrow .qty-control__reduce, .pd-buyrow .qty-control__increase { width: 40px; }
+    .pd-buyrow .qty-control__number { flex: none; width: 46px; }
+    .pd-buyrow .btn-addtocart { flex: 1 1 150px; min-width: 0; height: 48px; font-size: 13px; padding: 0 14px; letter-spacing: .4px; }
     .pd-tabs .nav-link_underscore { padding: 10px 2px; font-size: 12px; }
     .pd-tabbody { padding: 16px 0; }
     .thumb-img { width: 72px; height: 86px; }
+    .size-chip { height: 44px; min-width: 48px; }
     .product-review-item { padding: 13px 0; gap: 10px; }
     .rel-card__name { font-size: 12.5px; }
   }
@@ -147,6 +156,7 @@
 
 <main class="pd-page pt-90">
   <div class="pd-wrap">
+    @include('partials.flash')
     <div class="pd-breadcrumb">
       <a href="{{ route('home.index') }}">Beranda</a> &nbsp;/&nbsp;
       <a href="{{ route('shop.index') }}">Shop</a> &nbsp;/&nbsp;
@@ -339,6 +349,17 @@
           </form>
         @endif
 
+        <form method="POST" action="{{ route('user.chat.start') }}">
+          @csrf
+          <input type="hidden" name="product_id" value="{{ $product->id }}">
+          <button type="submit" class="btn-chat-seller">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 12a8 8 0 0 1-8 8H4l1.7-3.4A8 8 0 1 1 21 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            Chat dengan Penjual
+          </button>
+        </form>
+
         <div class="pd-meta">
           <div class="meta-item"><label>SKU</label><span>{{ $product->SKU }}</span></div>
           <div class="meta-item"><label>Kategori</label><span>{{ optional($product->category)->name ?? '-' }}</span></div>
@@ -460,7 +481,7 @@
                 <p class="rel-card__name">{{ $rel->name }}</p>
                 <p class="rel-card__price">
                   @if($relSale)<s>Rp {{ number_format($rel->regular_price, 0, ',', '.') }}</s>@endif
-                  Rp {{ number_format($relPrice, 0, ',', '.') }}
+                  <span style="white-space:nowrap;">Rp {{ number_format($relPrice, 0, ',', '.') }}</span>
                 </p>
               </div>
             </a>
@@ -586,24 +607,5 @@
             fallback.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     }
-
-    /* Di mobile, tombol chat mengambang dipindah ke atas sticky bar agar tidak menutup CTA */
-    (function() {
-        var attempts = 0;
-        function liftChat() {
-            if (!window.matchMedia('(max-width: 768px)').matches) return true;
-            var host = document.getElementById('chatessa-widget-host');
-            if (!host || !host.shadowRoot) return false;
-            var buttons = host.shadowRoot.querySelectorAll('button');
-            for (var i = 0; i < buttons.length; i++) {
-                if (getComputedStyle(buttons[i]).position === 'fixed') {
-                    buttons[i].style.setProperty('bottom', '88px', 'important');
-                }
-            }
-            return true;
-        }
-        var t = setInterval(function(){ if (++attempts >= 6 || liftChat()) clearInterval(t); }, 2000);
-        liftChat();
-    })();
 </script>
 @endsection
